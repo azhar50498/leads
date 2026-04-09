@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadHunter – AI-Powered Google Maps Lead Generation</title>
+  <meta name="description" content="Generate high-quality business leads from Google Maps using Apify. Find contacts, emails, phone numbers, and more with LeadHunter's powerful dashboard." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <path d="M14 2L4 8v12l10 6 10-6V8L14 2z" fill="url(#logoGrad)" stroke="rgba(139,92,246,0.4)" stroke-width="0.5"/>
+          <path d="M14 8l-5 3v6l5 3 5-3v-6L14 8z" fill="rgba(255,255,255,0.15)"/>
+          <defs>
+            <linearGradient id="logoGrad" x1="4" y1="2" x2="24" y2="26" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8b5cf6"/>
+              <stop offset="100%" stop-color="#06b6d4"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>LeadHunter</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <span class="nav-badge">Powered by Apify</span>
+      <button class="btn-nav" id="settings-toggle-btn" title="API Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+        </svg>
+        Settings
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main App -->
+  <main class="app-container">
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero-section">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          Google Maps Lead Generation Engine
+        </div>
+        <h1 class="hero-title">Find Your Next<br/><span class="gradient-text">1,000 Customers</span></h1>
+        <p class="hero-subtitle">Extract verified business contacts, emails, phone numbers, and ratings from Google Maps — powered by Apify's enterprise-grade scraper.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <span class="stat-number" id="total-leads-stat">0</span>
+          <span class="stat-label">Leads Generated</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-card">
+          <span class="stat-number" id="last-run-stat">—</span>
+          <span class="stat-label">Last Run</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-card">
+          <span class="stat-number api-status-dot" id="api-status-stat">●</span>
+          <span class="stat-label">API Status</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings Panel (collapsible) -->
+    <section class="settings-panel" id="settings-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          API Configuration
+        </div>
+        <button class="btn-icon" id="close-settings-btn" title="Close">✕</button>
+      </div>
+      <div class="settings-content">
+        <div class="form-group">
+          <label for="apify-token" class="form-label">
+            Apify API Token
+            <a href="https://console.apify.com/settings/integrations" target="_blank" class="help-link">Get your token →</a>
+          </label>
+          <div class="input-wrapper">
+            <input type="password" id="apify-token" placeholder="apify_api_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" class="form-input" autocomplete="off" />
+            <button class="btn-eye" id="toggle-token-visibility" title="Show/hide token">
+              <svg id="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <p class="form-hint">Your token is stored locally in your browser only. Never shared.</p>
+        </div>
+        <button class="btn-primary btn-sm" id="save-token-btn">Save Configuration</button>
+      </div>
+    </section>
+
+    <!-- Search Configuration -->
+    <section class="search-section">
+      <div class="section-header">
+        <h2 class="section-title">Configure Your Lead Search</h2>
+        <p class="section-subtitle">Define what kind of businesses you want to find and where</p>
+      </div>
+
+      <div class="search-form" id="search-form">
+
+        <!-- Search Query -->
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label class="form-label" for="search-query">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Business Type / Search Query
+            </label>
+            <input type="text" id="search-query" class="form-input" placeholder="e.g. dentist, web design agency, roofing contractor..." />
+            <p class="form-hint">What kind of businesses are you looking for?</p>
+          </div>
+          <div class="form-group flex-1">
+            <label class="form-label" for="max-results">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Max Results
+            </label>
+            <select id="max-results" class="form-input form-select">
+              <option value="20">20 leads</option>
+              <option value="50" selected>50 leads</option>
+              <option value="100">100 leads</option>
+              <option value="200">200 leads</option>
+              <option value="500">500 leads</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Location -->
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label class="form-label" for="location">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Location
+            </label>
+            <input type="text" id="location" class="form-input" placeholder="e.g. New York City, London UK, Sydney Australia..." />
+            <p class="form-hint">City, region, or country to search in</p>
+          </div>
+          <div class="form-group flex-1">
+            <label class="form-label" for="min-rating">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Min Rating
+            </label>
+            <select id="min-rating" class="form-input form-select">
+              <option value="0">Any rating</option>
+              <option value="3">3.0+ ⭐</option>
+              <option value="3.5">3.5+ ⭐</option>
+              <option value="4" selected>4.0+ ⭐⭐</option>
+              <option value="4.5">4.5+ ⭐⭐</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Filters Row -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label class="form-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              Filters
+            </label>
+            <div class="checkbox-group">
+              <label class="checkbox-item" for="has-website">
+                <input type="checkbox" id="has-website" class="checkbox-input" />
+                <span class="checkbox-custom"></span>
+                Has Website
+              </label>
+              <label class="checkbox-item" for="has-phone">
+                <input type="checkbox" id="has-phone" class="checkbox-input" checked />
+                <span class="checkbox-custom"></span>
+                Has Phone Number
+              </label>
+              <label class="checkbox-item" for="skip-closed">
+                <input type="checkbox" id="skip-closed" class="checkbox-input" checked />
+                <span class="checkbox-custom"></span>
+                Skip Permanently Closed
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group flex-1">
+            <label class="form-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+              Export Columns
+            </label>
+            <div class="checkbox-group">
+              <label class="checkbox-item" for="col-phone">
+                <input type="checkbox" id="col-phone" class="checkbox-input" checked />
+                <span class="checkbox-custom"></span>
+                Phone
+              </label>
+              <label class="checkbox-item" for="col-website">
+                <input type="checkbox" id="col-website" class="checkbox-input" checked />
+                <span class="checkbox-custom"></span>
+                Website
+              </label>
+              <label class="checkbox-item" for="col-address">
+                <input type="checkbox" id="col-address" class="checkbox-input" checked />
+                <span class="checkbox-custom"></span>
+                Address
+              </label>
+              <label class="checkbox-item" for="col-rating">
+                <input type="checkbox" id="col-rating" class="checkbox-input" checked />
+                <span class="checkbox-custom"></span>
+                Rating & Reviews
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <div class="generate-row">
+          <button class="btn-generate" id="generate-btn" onclick="generateLeads()">
+            <span class="btn-generate-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </span>
+            <span class="btn-generate-text">Generate Leads</span>
+            <div class="btn-shimmer"></div>
+          </button>
+          <div class="generate-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Runs may take 1–5 minutes depending on result count
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- History Section -->
+    <section class="history-section" id="history-section">
+      <div class="history-header" id="history-header" onclick="toggleHistory()">
+        <div class="history-header-left">
+          <div class="history-icon">🕑</div>
+          <div class="history-title-wrap">
+            <div class="history-title">Previous Runs</div>
+            <div class="history-subtitle">Click a run to reload its leads</div>
+          </div>
+          <span class="history-count-badge" id="history-count-badge">0</span>
+        </div>
+        <svg class="history-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </div>
+      <div class="history-body" id="history-body">
+        <div class="history-list" id="history-list"></div>
+        <div class="history-footer" id="history-footer" style="display:none">
+          <button class="btn-clear-history" onclick="clearHistory()">🗑 Clear All History</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progress / Status -->
+    <section class="status-section" id="status-section" style="display:none">
+      <div class="status-card">
+        <div class="status-header">
+          <div class="status-spinner" id="status-spinner"></div>
+          <div class="status-info">
+            <div class="status-title" id="status-title">Initializing scraper...</div>
+            <div class="status-subtitle" id="status-subtitle">Connecting to Apify</div>
+          </div>
+          <button class="btn-cancel" id="cancel-btn" onclick="cancelRun()">Cancel</button>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="status-steps" id="status-steps">
+          <div class="step" id="step-1">
+            <div class="step-icon">1</div>
+            <div class="step-label">Starting Actor</div>
+          </div>
+          <div class="step" id="step-2">
+            <div class="step-icon">2</div>
+            <div class="step-label">Searching Maps</div>
+          </div>
+          <div class="step" id="step-3">
+            <div class="step-icon">3</div>
+            <div class="step-label">Extracting Data</div>
+          </div>
+          <div class="step" id="step-4">
+            <div class="step-icon">4</div>
+            <div class="step-label">Processing Results</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section" id="results-section" style="display:none">
+      <!-- Results Header -->
+      <div class="results-header">
+        <div class="results-meta">
+          <h2 class="results-title">
+            Lead Results
+            <span class="results-count-badge" id="results-count-badge">0</span>
+          </h2>
+          <p class="results-subtitle" id="results-subtitle">Generated from Google Maps</p>
+        </div>
+        <div class="results-actions">
+          <div class="search-filter-wrapper">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="filter-input" class="filter-input" placeholder="Filter leads..." oninput="filterLeads()" />
+          </div>
+          <button class="btn-secondary" id="export-csv-btn" onclick="exportCSV()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+          <button class="btn-secondary" id="export-json-btn" onclick="exportJSON()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Export JSON
+          </button>
+          <button class="btn-secondary btn-new" id="new-search-btn" onclick="newSearch()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/>
+            </svg>
+            New Search
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="results-stats" id="results-stats">
+        <div class="r-stat">
+          <span class="r-stat-val" id="r-stat-total">0</span>
+          <span class="r-stat-lbl">Total Leads</span>
+        </div>
+        <div class="r-stat">
+          <span class="r-stat-val" id="r-stat-phone">0</span>
+          <span class="r-stat-lbl">With Phone</span>
+        </div>
+        <div class="r-stat">
+          <span class="r-stat-val" id="r-stat-website">0</span>
+          <span class="r-stat-lbl">With Website</span>
+        </div>
+        <div class="r-stat">
+          <span class="r-stat-val" id="r-stat-rating">0</span>
+          <span class="r-stat-lbl">Avg Rating</span>
+        </div>
+      </div>
+
+      <!-- Sort Bar -->
+      <div class="sort-bar">
+        <span class="sort-label">Sort by:</span>
+        <button class="sort-btn active" data-sort="rank" onclick="sortLeads('rank')">Relevance</button>
+        <button class="sort-btn" data-sort="rating" onclick="sortLeads('rating')">Rating</button>
+        <button class="sort-btn" data-sort="reviews" onclick="sortLeads('reviews')">Reviews</button>
+        <button class="sort-btn" data-sort="name" onclick="sortLeads('name')">Name A–Z</button>
+      </div>
+
+      <!-- Leads Grid -->
+      <div class="leads-grid" id="leads-grid"></div>
+
+      <!-- Load More -->
+      <div class="load-more-wrapper" id="load-more-wrapper" style="display:none">
+        <button class="btn-load-more" id="load-more-btn" onclick="loadMore()">Load More Leads</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Lead Detail Modal -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" id="lead-modal">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-content" id="modal-content"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
